@@ -10,7 +10,7 @@ license = "MIT"
     logoBlur = false
     authors = "Alolan Xardas"
     description = '''
-Tools, weapons and armour from 40 materials in the colours of Nekoro Coins: new crystals and metals with their ores, and gear from vanilla materials that have none.
+Tools, weapons and armor from 40 materials in the colors of Nekoro Coins: new crystals and metals with their ores, and gear from vanilla materials that have none.
 '''
 
 [[dependencies.nekorogear]]

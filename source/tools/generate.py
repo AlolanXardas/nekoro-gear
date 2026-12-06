@@ -56,7 +56,7 @@ CORRECT = {
     26: "item/lapis_lazuli", 31: "item/amethyst_shard", 36: "item/iron_ingot", 40: "item/netherite_ingot",
 }
 
-# Colours moved to fit their Pokémon type (modern type colours) or to stand apart from neighbours
+# Colours moved to fit their Pokemon type (modern type colours) or to stand apart from neighbours
 # (accepted 2026-11-20): the coin's 6 colours are shifted so the main one (4th) becomes this one.
 TARGET = {
     13: "#a6c41c",  # Bug: yellow-green
