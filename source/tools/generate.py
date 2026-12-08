@@ -45,7 +45,7 @@ SHAPES = {
 }
 SHAPE_GREYS = [(30, 30, 34), (70, 70, 76), (110, 110, 116), (150, 150, 156), (195, 195, 200), (245, 245, 248)]
 
-# Alloys: crafted from these ingots (shapeless, 3 + 1 -> 4); they have no raw form and no ore.
+# Alloys: also crafted from these ingots (shapeless, 3 + 1 -> 4); since 2026-12-08 they have ores and raw forms like metals.
 ALLOYS = {"bronze": ["minecraft:copper_ingot"] * 3 + ["nekorogear:tin_ingot"],
           "tumbaga": ["minecraft:copper_ingot"] * 3 + ["minecraft:gold_ingot"]}
 
@@ -70,17 +70,21 @@ TARGET = {
     38: "#5d4f57",  # Dark: dark grey with a warm tint
 }
 
+# what 9 fragments or shards of a vanilla material make (user, 2026-12-08: gems get shards like the Gear crystals)
+FRAGMENT_OF = {"redstone": "minecraft:redstone", "emerald": "minecraft:emerald", "diamond": "minecraft:diamond",
+               "lapis": "minecraft:lapis_lazuli"}
+
 # coin, name, kind (C crystal, M metal, A alloy, V vanilla), level (W weak, S stone, I iron, D diamond, None = has tools),
 # metal look, repair/crafting item for vanilla materials, extra item for vanilla materials
 MATERIALS = [
     (1, "ruby", "C", "D", False, None, None),
-    (2, "redstone", "V", "W", False, "minecraft:redstone", None),
+    (2, "redstone", "V", "W", False, "minecraft:redstone", "redstone_fragment"),
     (3, "garnet", "C", "I", False, None, None),
-    (4, "bronze", "A", "I", True, None, None),
+    (4, "bronze", "M", "I", True, None, None),
     (5, "jasper", "C", "S", False, None, None),
     (6, "copper", "V", "S", True, "minecraft:copper_ingot", "copper_nugget"),
     (7, "carnelian", "C", "I", False, None, None),
-    (8, "tumbaga", "A", "I", True, None, None),
+    (8, "tumbaga", "M", "I", True, None, None),
     (9, "citrine", "C", "I", False, None, None),
     (10, "gold", "V", None, True, None, None),
     (11, "topaz", "C", "I", False, None, None),
@@ -88,17 +92,17 @@ MATERIALS = [
     (13, "jade", "C", "I", False, None, None),
     (14, "epidote", "C", "S", False, None, None),
     (15, "aventurine", "C", "S", False, None, None),
-    (16, "emerald", "V", "D", False, "minecraft:emerald", None),
+    (16, "emerald", "V", "D", False, "minecraft:emerald", "emerald_shard"),
     (17, "chrysoprase", "C", "S", False, None, None),
     (18, "amazonite", "C", "I", False, None, None),
     (19, "mithril", "M", "D", True, None, None),
     (20, "chrysocolla", "C", "I", False, None, None),
-    (21, "diamond", "V", None, False, None, None),
+    (21, "diamond", "V", None, False, None, "diamond_shard"),
     (22, "fluorite", "C", "I", False, None, None),
     (23, "celestine", "C", "I", False, None, None),
     (24, "sapphire", "C", "D", False, None, None),
     (25, "cobalt", "M", "D", True, None, None),
-    (26, "lapis", "V", "W", False, "minecraft:lapis_lazuli", None),
+    (26, "lapis", "V", "W", False, "minecraft:lapis_lazuli", "lapis_fragment"),
     (27, "lepidolite", "C", "I", False, None, None),
     (28, "spinel", "C", "I", False, None, None),
     (29, "tanzanite", "C", "D", False, None, None),
@@ -147,7 +151,7 @@ def ore_features(m):
         place = json.loads(jar.read(f"data/minecraft/worldgen/placed_feature/{placed}.json").decode())
         place["feature"] = f"{NS}:{name}"
         # how many veins stay below and above the deepslate layer (options.json); before the biome check, which stays last
-        place["placement"].insert(len(place["placement"]) - 1, {"type": f"{NS}:ore_amount"})
+        place["placement"].insert(len(place["placement"]) - 1, {"type": f"{NS}:ore_amount", "ore": m.name})
         write_json(f"data/{NS}/worldgen/placed_feature/{name}.json", place)
         out.append(f"{NS}:{name}")
     return out
@@ -374,6 +378,10 @@ def textures(m):
         save_texture("item/copper_nugget", recolour(vanilla("item/iron_nugget"), stops))
     if m.extra == "amethyst":
         save_texture("item/amethyst", recolour(vanilla("item/diamond"), stops))
+    if m.extra and m.extra.endswith("_fragment"):
+        save_texture(f"item/{m.extra}", recolour(vanilla("item/iron_nugget"), stops))
+    if m.extra and m.extra.endswith("_shard"):
+        save_texture(f"item/{m.extra}", recolour(vanilla("item/amethyst_shard"), stops))
     if m.tools:
         prefix = "iron" if m.metal else "diamond"
         for t in TOOLS:
@@ -462,6 +470,9 @@ def decor_assets(m, lang):
         write_json(f"assets/{NS}/models/item/{b}.json", {"parent": T + b})
     for b in decor_blocks(n):
         lang[f"block.{NS}.{b}"] = title(b)
+    # user, 2026-12-05: like Sea Lantern and Redstone Lamp, with no "Redstone" in the names
+    lang[f"block.{NS}.{n}_lamp"] = f"{title(n)} Lantern"
+    lang[f"block.{NS}.{n}_redstone_lamp"] = f"{title(n)} Lamp"
 
 
 def decor_data(m):
@@ -547,7 +558,7 @@ def lang_name(m, item_id):
     names = {
         n: L, f"{n}_shard": f"{L} Shard", f"{n}_block": f"Block of {L}", f"{n}_ore": f"{L} Ore",
         f"deepslate_{n}_ore": f"Deepslate {L} Ore", f"raw_{n}": f"Raw {L}", f"{n}_nugget": f"{L} Nugget",
-        f"{n}_ingot": f"{L} Ingot", f"raw_{n}_block": f"Block of Raw {L}",
+        f"{n}_ingot": f"{L} Ingot", f"raw_{n}_block": f"Block of Raw {L}", f"{n}_fragment": f"{L} Fragment",
     }
     return names.get(item_id, title(item_id))
 
@@ -667,6 +678,11 @@ def data():
             pack_recipes(f"{NS}:{n}_nugget", f"{NS}:{n}_ingot", f"{n}_ingot_from_nuggets", f"{n}_nugget")
             pack_recipes(f"{NS}:{n}_ingot", f"{NS}:{n}_block", f"{n}_block", f"{n}_ingot_from_block")
             pack_recipes(f"{NS}:raw_{n}", f"{NS}:raw_{n}_block", f"raw_{n}_block", f"raw_{n}")
+            if n in ALLOYS:
+                # user, 2026-12-08: alloys have their own ore and raw form, and can still be mixed from two metals
+                write_json(f"data/{NS}/recipe/{n}_ingot_alloy.json", {
+                    "type": "minecraft:crafting_shapeless", "category": "misc",
+                    "ingredients": [ing(i) for i in ALLOYS[n]], "result": {"count": len(ALLOYS[n]), "id": f"{NS}:{n}_ingot"}})
             cooking(f"{n}_ingot", [f"{NS}:raw_{n}", f"{NS}:{n}_ore", f"{NS}:deepslate_{n}_ore"], f"{NS}:{n}_ingot",
                     1.0 if m.level == "D" else 0.7)
             for b in (f"{n}_block", f"raw_{n}_block"):
@@ -720,6 +736,13 @@ def data():
             tag("item", "c:nuggets", "#c:nuggets/copper")
         if m.extra == "amethyst":
             pack_recipes("minecraft:amethyst_shard", f"{NS}:amethyst", "amethyst", "amethyst_shard")
+        if m.extra and m.extra.endswith("_fragment"):
+            # user, 2026-12-07: fragments with the nugget look for redstone and lapis; 9 make one (like nuggets)
+            pack_recipes(f"{NS}:{m.extra}", FRAGMENT_OF[n], f"{n}_from_fragments", m.extra)
+            tag("item", "nekorogear:fragments", f"{NS}:{m.extra}")
+        if m.extra and m.extra.endswith("_shard"):
+            # user, 2026-12-08: diamond and emerald get shards like the Gear crystals; 9 make one
+            pack_recipes(f"{NS}:{m.extra}", FRAGMENT_OF[n], f"{n}_from_shards", m.extra)
         if m.tools:
             for g in TOOLS + ARMOR:
                 key = {"X": m.repair}
@@ -768,14 +791,14 @@ def java():
 
 # Vanilla items shown in the preview: material, piece, raw, block, raw block, ore, deepslate ore ("own:" = this mod's).
 VANILLA_ITEMS = {
-    "redstone": ["item/redstone", None, None, "block/redstone_block", None, "block/redstone_ore", "block/deepslate_redstone_ore"],
+    "redstone": ["item/redstone", "own:item/redstone_fragment", None, "block/redstone_block", None, "block/redstone_ore", "block/deepslate_redstone_ore"],
     "copper": ["item/copper_ingot", "own:item/copper_nugget", "item/raw_copper", "block/copper_block", "block/raw_copper_block",
                "block/copper_ore", "block/deepslate_copper_ore"],
     "gold": ["item/gold_ingot", "item/gold_nugget", "item/raw_gold", "block/gold_block", "block/raw_gold_block",
              "block/gold_ore", "block/deepslate_gold_ore"],
-    "emerald": ["item/emerald", None, None, "block/emerald_block", None, "block/emerald_ore", "block/deepslate_emerald_ore"],
-    "diamond": ["item/diamond", None, None, "block/diamond_block", None, "block/diamond_ore", "block/deepslate_diamond_ore"],
-    "lapis": ["item/lapis_lazuli", None, None, "block/lapis_block", None, "block/lapis_ore", "block/deepslate_lapis_ore"],
+    "emerald": ["item/emerald", "own:item/emerald_shard", None, "block/emerald_block", None, "block/emerald_ore", "block/deepslate_emerald_ore"],
+    "diamond": ["item/diamond", "own:item/diamond_shard", None, "block/diamond_block", None, "block/diamond_ore", "block/deepslate_diamond_ore"],
+    "lapis": ["item/lapis_lazuli", "own:item/lapis_fragment", None, "block/lapis_block", None, "block/lapis_ore", "block/deepslate_lapis_ore"],
     "amethyst": ["own:item/amethyst", "item/amethyst_shard", None, "block/amethyst_block", None, "block/budding_amethyst", None],
     "iron": ["item/iron_ingot", "item/iron_nugget", "item/raw_iron", "block/iron_block", "block/raw_iron_block",
              "block/iron_ore", "block/deepslate_iron_ore"],
@@ -867,7 +890,8 @@ def clean():
             for f in fn:
                 p = os.path.normpath(os.path.join(dp, f))
                 rel = os.path.relpath(p, os.path.join(ASSETS, "textures")).replace(os.sep, "/")[:-4]
-                if p not in written and rel not in KEEP:
+                # the mod icon (copied from art/logo.png) is not generated here
+                if p not in written and rel not in KEEP and f != "icon.png":
                     os.remove(p)
 
 

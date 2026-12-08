@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "ingredient": [
+    {
+      "item": "nekorogear:raw_bronze"
+    },
+    {
+      "item": "nekorogear:bronze_ore"
+    },
+    {
+      "item": "nekorogear:deepslate_bronze_ore"
+    }
+  ],
+  "result": {
+    "id": "nekorogear:bronze_ingot"
+  }
+}

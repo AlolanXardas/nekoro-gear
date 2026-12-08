@@ -21,7 +21,8 @@
       }
     },
     {
-      "type": "nekorogear:ore_amount"
+      "type": "nekorogear:ore_amount",
+      "ore": "jasper"
     },
     {
       "type": "minecraft:biome"

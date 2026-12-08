@@ -4,5 +4,7 @@
   // ores_in_deepslate: the deepslate layer (below Y 0); ores_in_stone: the stone layer (Y 0 and up).
   // With 0 for both, the materials can come from Nekoro Random Drop. Takes effect after a restart.
   "ores_in_deepslate": 1.0,
-  "ores_in_stone": 0.5
+  "ores_in_stone": 0.5,
+  // Materials whose ores never generate, e.g. ["ruby", "tin"] (new chunks only; also after a restart).
+  "disabled_ores": []
 }

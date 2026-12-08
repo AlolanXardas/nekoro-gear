@@ -116,10 +116,10 @@ def all_colours(path):
 def by_kind(path):
     """Nekoro Gear: rows of item kinds, columns of colours."""
     rows = [("Material", lambda m: materials(m)[0]), ("Piece", lambda m: materials(m)[1]),
-            ("Block", lambda m: materials(m)[3]), ("Ore", lambda m: materials(m)[4]),
+            ("Raw", lambda m: materials(m)[2]), ("Block", lambda m: materials(m)[3]), ("Ore", lambda m: materials(m)[4]),
             ("Large bricks", lambda m: blocks(m)[0]), ("Small bricks", lambda m: blocks(m)[1]),
             ("Smooth", lambda m: blocks(m)[2]), ("Pillar", lambda m: blocks(m)[3]),
-            ("Lamp", lambda m: blocks(m)[4]), ("Redstone lamp", lambda m: blocks(m)[5])]
+            ("Lantern", lambda m: blocks(m)[4]), ("Lamp", lambda m: blocks(m)[5])]
     rows += [(t.capitalize(), (lambda i: lambda m: gear(m)[i])(i)) for i, t in enumerate(g.TOOLS + g.ARMOR)]
     cell, label = 52, 190
     img = Image.new("RGBA", (label + 40 * cell + 10, len(rows) * cell + 10), BG)

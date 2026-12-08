@@ -21,7 +21,8 @@
       }
     },
     {
-      "type": "nekorogear:ore_amount"
+      "type": "nekorogear:ore_amount",
+      "ore": "fluorite"
     },
     {
       "type": "minecraft:biome"

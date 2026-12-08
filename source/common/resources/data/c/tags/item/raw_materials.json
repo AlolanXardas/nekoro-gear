@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "#c:raw_materials/bronze",
+    "#c:raw_materials/tumbaga",
     "#c:raw_materials/mithril",
     "#c:raw_materials/cobalt",
     "#c:raw_materials/silver",

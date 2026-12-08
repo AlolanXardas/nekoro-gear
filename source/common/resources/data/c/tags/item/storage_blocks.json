@@ -3,9 +3,11 @@
   "values": [
     "#c:storage_blocks/ruby",
     "#c:storage_blocks/garnet",
+    "#c:storage_blocks/raw_bronze",
     "#c:storage_blocks/bronze",
     "#c:storage_blocks/jasper",
     "#c:storage_blocks/carnelian",
+    "#c:storage_blocks/raw_tumbaga",
     "#c:storage_blocks/tumbaga",
     "#c:storage_blocks/citrine",
     "#c:storage_blocks/topaz",

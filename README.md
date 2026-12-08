@@ -2,7 +2,7 @@
 
 Crystals, metals, tools, armor and building blocks in 40 colors, the base of my other Nekoro mods.
 
-Made for my [Nekoro Pokemon](https://www.curseforge.com/minecraft/modpacks/nekoropolia) modpack, but it works with any mods. Required on the client and the server.
+Made for my [Nekoro Pokemon](https://www.curseforge.com/minecraft/modpacks/nekoro-pokemon) modpack, but it works with any mods. Required on the client and the server.
 
 ## Features
 

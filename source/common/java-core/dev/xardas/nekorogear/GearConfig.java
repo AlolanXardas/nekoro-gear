@@ -89,12 +89,15 @@ public final class GearConfig {
               // ores_in_deepslate: the deepslate layer (below Y 0); ores_in_stone: the stone layer (Y 0 and up).
               // With 0 for both, the materials can come from Nekoro Random Drop. Takes effect after a restart.
               "ores_in_deepslate": 1.0,
-              "ores_in_stone": 0.5
+              "ores_in_stone": 0.5,
+              // Materials whose ores never generate, e.g. ["ruby", "tin"] (new chunks only; also after a restart).
+              "disabled_ores": []
             }
             """;
 
     private static double oresInDeepslate = 1;
     private static double oresInStone = 0.5;
+    private static java.util.Set<String> disabledOres = java.util.Set.of();
     private static JsonObject items = new JsonObject();
 
     /** Whether ores are added to biomes at all. */
@@ -110,11 +113,21 @@ public final class GearConfig {
         return oresInStone;
     }
 
+    /** Whether this material's ores are switched off ("disabled_ores"). */
+    public static boolean oreDisabled(String material) {
+        return disabledOres.contains(material);
+    }
+
     public static void load(Path configDir) {
         Path dir = configDir.resolve("Nekoro").resolve("Gear");
         JsonObject options = read(dir.resolve("options.json"), OPTIONS);
         oresInDeepslate = options.has("ores_in_deepslate") ? Math.max(0, options.get("ores_in_deepslate").getAsDouble()) : 1;
         oresInStone = options.has("ores_in_stone") ? Math.max(0, options.get("ores_in_stone").getAsDouble()) : 0.5;
+        java.util.Set<String> off = new java.util.HashSet<>();
+        if (options.has("disabled_ores") && options.get("disabled_ores").isJsonArray()) {
+            options.getAsJsonArray("disabled_ores").forEach(e -> off.add(e.getAsString().toLowerCase(Locale.ROOT)));
+        }
+        disabledOres = off;
         items = read(dir.resolve("items.json"), itemsDefaults());
     }
 

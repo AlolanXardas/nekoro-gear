@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.7,
+  "ingredient": [
+    {
+      "item": "nekorogear:raw_tumbaga"
+    },
+    {
+      "item": "nekorogear:tumbaga_ore"
+    },
+    {
+      "item": "nekorogear:deepslate_tumbaga_ore"
+    }
+  ],
+  "result": {
+    "id": "nekorogear:tumbaga_ingot"
+  }
+}
